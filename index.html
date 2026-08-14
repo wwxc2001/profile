@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芷清 · 策略算法</title>
+<style>
+  :root{
+    --bg: #0f1115;
+    --card: #161922;
+    --text: #eef1f6;
+    --muted: #9aa3b2;
+    --accent: #ff2442;
+    --accent-soft: rgba(255,36,66,0.12);
+    --border: rgba(255,255,255,0.08);
+  }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html,body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+  body::before{
+    content:"";
+    position: fixed;
+    top:-20%; left:-10%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(255,36,66,0.18), transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+  body::after{
+    content:"";
+    position: fixed;
+    bottom:-20%; right:-10%;
+    width: 50vw; height: 50vw;
+    background: radial-gradient(circle, rgba(64,140,255,0.12), transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .wrap{
+    position: relative;
+    z-index: 1;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 64px 24px 100px;
+  }
+  header.hero{
+    display:flex;
+    align-items:center;
+    gap:28px;
+    padding: 40px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    animation: fadeUp .7s ease both;
+  }
+  .avatar{
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #ff7a8a);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 42px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 12px 30px rgba(255,36,66,0.35);
+  }
+  .hero-info h1{
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+  .hero-info h1 span{
+    color: var(--accent);
+  }
+  .hero-info .title{
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .tags{
+    margin-top: 14px;
+    display:flex;
+    gap:8px;
+    flex-wrap: wrap;
+  }
+  .tag{
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(255,36,66,0.25);
+  }
+  section{
+    margin-bottom: 40px;
+    animation: fadeUp .7s ease both;
+  }
+  section h2{
+    font-size: 15px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  section h2::before{
+    content:"";
+    width: 4px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+    display:inline-block;
+  }
+  .card{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+  }
+  .about p{
+    color: #cfd4de;
+    line-height: 1.9;
+    font-size: 15px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .info-item{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .info-item:hover{
+    transform: translateY(-4px);
+    border-color: rgba(255,36,66,0.35);
+  }
+  .info-item .label{
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .info-item .value{
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .skills-list{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .skill-chip{
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    color: #dfe3ea;
+  }
+  .skill-chip b{ color: var(--accent); font-weight: 700; margin-right: 4px; }
+  .timeline{
+    position: relative;
+    padding-left: 24px;
+    border-left: 2px solid var(--border);
+  }
+  .timeline-item{
+    position: relative;
+    padding-bottom: 22px;
+  }
+  .timeline-item::before{
+    content:"";
+    position: absolute;
+    left: -30px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .timeline-item .t-label{
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .timeline-item .t-text{
+    font-size: 15px;
+    color: #e6e9ef;
+  }
+  footer{
+    text-align:center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 60px;
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(16px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  @media (max-width: 560px){
+    header.hero{ padding: 28px; }
+    .hero-info h1{ font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="avatar">芷</div>
+      <div class="hero-info">
+        <h1>芷清 <span>· 策略算法</span></h1>
+        <div class="title">应用算法部 · 交易算法一组 · 校招新人 🌱</div>
+        <div class="tags">
+          <span class="tag">🛍️ 小红书市集推荐算法</span>
+          <span class="tag">🦀 巨蟹座 · ISTP</span>
+          <span class="tag">🏠 安徽人</span>
+          <span class="tag">🎓 复旦大学</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="about">
+      <h2>关于我</h2>
+      <div class="card">
+        <p>
+          嗨，我是芷清～安徽人，复旦毕业，26 届校招新人一枚，刚在小红书应用算法部 · 交易算法一组落地生根 🌱，
+          目前主要负责<b style="color:#fff">小红书市集的推荐算法</b>，简单说就是琢磨"怎么把对的东西推给对的人"这件事。
+          ISTP 加巨蟹座的组合，让我一边理性拆问题、一边又对细节和情绪很敏感 —— 白天是逻辑严谨的算法人，
+          下班后大概率窝在沙发上刷电影或者补二次元番，偶尔背包就出去旅游放个空。工作上喜欢直接高效，
+          但骨子里其实是个挺"人间"的巨蟹，说到做到，也很在意身边人的感受。
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>基本信息</h2>
+      <div class="grid">
+        <div class="info-item">
+          <div class="label">花名 / 姓名</div>
+          <div class="value">芷清 · 刘夏薇</div>
+        </div>
+        <div class="info-item">
+          <div class="label">岗位</div>
+          <div class="value">策略算法 · 校招新人</div>
+        </div>
+        <div class="info-item">
+          <div class="label">负责方向</div>
+          <div class="value">小红书市集推荐算法</div>
+        </div>
+        <div class="info-item">
+          <div class="label">所属团队</div>
+          <div class="value">交易算法一组</div>
+        </div>
+        <div class="info-item">
+          <div class="label">家乡</div>
+          <div class="value">安徽</div>
+        </div>
+        <div class="info-item">
+          <div class="label">母校</div>
+          <div class="value">复旦大学 🎓</div>
+        </div>
+        <div class="info-item">
+          <div class="label">人格类型</div>
+          <div class="value">ISTP</div>
+        </div>
+        <div class="info-item">
+          <div class="label">星座</div>
+          <div class="value">巨蟹座 ♋</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>业余爱好</h2>
+      <div class="card">
+        <div class="skills-list">
+          <div class="skill-chip"><b>🎬</b>电影爱好者</div>
+          <div class="skill-chip"><b>🎌</b>二次元冲浪选手</div>
+          <div class="skill-chip"><b>✈️</b>说走就走的旅行</div>
+          <div class="skill-chip"><b>🧩</b>逻辑拆解狂人</div>
+          <div class="skill-chip"><b>🦀</b>细腻敏感的巨蟹</div>
+          <div class="skill-chip"><b>🎯</b>推荐算法搬砖工</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>真实的我</h2>
+      <div class="card">
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="t-label">工作模式</div>
+            <div class="t-text">ISTP 上线：逻辑先行，先把问题拆干净，再动手解决，不喜欢绕弯子。</div>
+          </div>
+          <div class="timeline-item">
+            <div class="t-label">下班模式</div>
+            <div class="t-text">巨蟹座本体：追剧、看番、发发呆，最近的愿望是攒够假期再去一个没去过的城市。</div>
+          </div>
+          <div class="timeline-item">
+            <div class="t-label">协作态度</div>
+            <div class="t-text">喜欢结构化沟通，也在乎团队氛围；说会做的事一定会给到结果，不画饼。</div>
+          </div>
+          <div class="timeline-item">
+            <div class="t-label">新人心态</div>
+            <div class="t-text">刚入职不久，正在市集推荐算法这块摸爬滚打，欢迎多多指教 🙌</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      designed for 芷清 · made with 🤍 by hibo
+    </footer>
+
+  </div>
+
+<!-- html-bridge-injector: 注入到缺少通信脚本的 HTML </body> 之前，原样复制不要改 -->
+<script>
+  (() => {
+    // TODO(security): v1 用 '*' 简化，握手协议接入后应换成父页 origin，避免消息被任意窗口窃听
+    const TARGET = "*";
+    const SOURCE = "hibo-html-bridge";
+    const HOST_SOURCE = "hibo-html-host";
+    // 事件名统一 hibo-html-* 前缀，避免与其它 postMessage 通道混淆
+    const EVT = {
+      pickOn: "hibo-html-pick-on",
+      pickOff: "hibo-html-pick-off",
+      selectionClear: "hibo-html-selection-clear",
+      elementSelected: "hibo-html-element-selected",
+      ready: "hibo-html-ready",
+    };
+
+    let pickMode = false;
+    let lastHover = null;
+    let lastSelected = null;
+
+    const send = (type, payload) => {
+      try {
+        parent.postMessage({ source: SOURCE, type, payload }, TARGET);
+      } catch (_) {}
+    };
+
+    // 计算稳定 selector：从 body 起，div > div:nth-of-type(n)
+    const cssPath = (el) => {
+      const parts = [];
+      while (el && el.nodeType === 1 && el !== document.body) {
+        let s = el.tagName.toLowerCase();
+        const sib = el.parentNode
+          ? [...el.parentNode.children].filter((n) => n.tagName === el.tagName)
+          : [];
+        if (sib.length > 1) s += `:nth-of-type(${sib.indexOf(el) + 1})`;
+        parts.unshift(s);
+        el = el.parentNode;
+      }
+      return parts.join(" > ");
+    };
+
+    const clearHover = () => {
+      if (lastHover) {
+        lastHover.removeAttribute("data-he-hover");
+        lastHover = null;
+      }
+    };
+
+    const clearSelected = () => {
+      if (lastSelected) {
+        lastSelected.removeAttribute("data-he-selected");
+        lastSelected = null;
+      }
+    };
+
+    // 父页 → iframe：开关选择模式 / 清除选中态
+    addEventListener("message", (e) => {
+      if (e.source !== parent) return;
+      const m = e.data;
+      if (!m || m.source !== HOST_SOURCE) return;
+      if (m.type === EVT.pickOn) {
+        pickMode = true;
+        clearSelected();
+      } else if (m.type === EVT.pickOff) {
+        pickMode = false;
+        clearHover();
+      } else if (m.type === EVT.selectionClear) {
+        clearSelected();
+      }
+    });
+
+    addEventListener(
+      "mousemove",
+      (e) => {
+        if (!pickMode) return;
+        const el = e.target;
+        if (!el || el === lastHover || el === document.body || el === document.documentElement)
+          return;
+        clearHover();
+        el.setAttribute("data-he-hover", "");
+        lastHover = el;
+      },
+      true,
+    );
+
+    addEventListener(
+      "mouseout",
+      (e) => {
+        if (!pickMode) return;
+        if (e.target === lastHover) clearHover();
+      },
+      true,
+    );
+
+    addEventListener(
+      "click",
+      (e) => {
+        if (!pickMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const el = e.target;
+        if (!el || el === document.body || el === document.documentElement) return;
+        clearSelected();
+        el.setAttribute("data-he-selected", "");
+        lastSelected = el;
+        // 传 rect 用于父页把评论卡定位到选中元素旁边（相对 iframe viewport）
+        const r = el.getBoundingClientRect();
+        send(EVT.elementSelected, {
+          tagName: el.tagName.toLowerCase(),
+          text: (el.innerText || "").trim().slice(0, 200),
+          selector: cssPath(el),
+          rect: { top: r.top, left: r.left, width: r.width, height: r.height },
+        });
+        pickMode = false;
+        clearHover();
+      },
+      true,
+    );
+
+    // 注入高亮样式（hover: 红虚线 / selected: 蓝实线持续高亮）
+    const css = document.createElement("style");
+    css.textContent = `
+    [data-he-hover]{outline:2px dashed #ff2442 !important;outline-offset:2px !important;cursor:crosshair !important}
+    [data-he-selected]{outline:2px solid #2b6cff !important;outline-offset:2px !important;box-shadow:0 0 0 4px rgba(43,108,255,.15) !important}
+  `;
+    document.head.appendChild(css);
+
+    // 通知父页 iframe 已就绪（父页据此把选元素按钮从 disabled 解开）
+    const notifyReady = () => send(EVT.ready);
+    if (document.readyState === "complete") notifyReady();
+    else addEventListener("load", notifyReady, { once: true });
+  })();
+</script>
+</body>
+</html>
